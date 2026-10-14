@@ -1,0 +1,7 @@
+Overview
+========
+This application composes a 7 of diamonds playing card graphic into an
+off-screen buffer using the FlexGPU driver. It draws generated ARGB2222 assets
+(the digit "7" and diamond pips) onto a small playing card buffer, then
+perspective-blits that playing card onto a larger main buffer. The frame is
+rendered once from a FreeRTOS task.
