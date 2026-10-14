@@ -1,0 +1,5 @@
+Overview
+========
+This application draws a slowly rotating cube. A different raster image is
+drawn on each cube face. A transform matrix is used to simulate the cube's 3D
+rotation and account for each face's perspective.
