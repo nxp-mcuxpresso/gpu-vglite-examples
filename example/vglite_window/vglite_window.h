@@ -1,5 +1,5 @@
 /*
- * Copyright 2019, 2024 NXP
+ * Copyright 2019, 2024, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -63,7 +63,7 @@ vg_lite_error_t VGLITE_CreateWindow(vg_lite_display_t *display,
                                     vg_lite_window_t *window,
                                     vg_lite_compression_info_t *c_info);
 
-vg_lite_error_t VGLITE_DestoryWindow(void);
+vg_lite_error_t VGLITE_DestroyWindow(vg_lite_window_t *window);
 
 vg_lite_error_t VGLITE_DestroyDisplay(void);
 

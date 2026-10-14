@@ -1,5 +1,5 @@
 /*
- * Copyright 2019, 2024 NXP
+ * Copyright 2019, 2024, 2026 NXP
  * All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
@@ -8,8 +8,12 @@
 #include "vglite_support.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#if !defined(MIMXRT2663_SERIES)
+/* FlexGPU doesn't export a vg_lite_platform.h header */
 #include "vg_lite_platform.h"
+#endif
 #include "vglite_window.h"
+
 
 /*******************************************************************************
  * Definitions
@@ -149,6 +153,21 @@ vg_lite_error_t VGLITE_CreateWindow(vg_lite_display_t *display,
         }
         vg_buffer->format    = video_format_to_vglite(g_fbInfo->bufInfo.pixelFormat);
         memset((void *)g_fbInfo->buffers[i], 0, g_fbInfo->bufInfo.height * g_fbInfo->bufInfo.strideBytes);
+
+#if defined(MIMXRT2663_SERIES)
+        /* FlexGPU requires external pre-allocated frame buffers to pass
+         * through the vg_lite_wrap_buffer_ext API call before being used.
+         * The driver must be initialized before the call. Calling vg_lite_init
+         * repeatedly is allowed, only the first call will take effect.
+         */
+        ret = vg_lite_init(0, 0);
+        if (ret)
+        {
+            return ret;
+        }
+
+        vg_lite_wrap_buffer_ext(vg_buffer, g_fbInfo->buffers[i]);
+#endif
     }
 
     status = FBDEV_SetFrameBufferInfo(g_fbdev, g_fbInfo);
@@ -169,9 +188,27 @@ vg_lite_error_t VGLITE_CreateWindow(vg_lite_display_t *display,
     return ret;
 }
 
-vg_lite_error_t VGLITE_DestoryWindow(void)
+vg_lite_error_t VGLITE_DestroyWindow(vg_lite_window_t *window)
 {
+#if defined(MIMXRT2663_SERIES)
+    vg_lite_buffer_t *vg_buffer;
+    vg_lite_error_t err, ret = VG_LITE_SUCCESS;
+
+    /* On FlexGPU, external pre-allocated frame buffers needs to be unwrapped
+     * by calling the vg_lite_unwrap_buffer_ext API before being freed.
+     */
+    for (uint8_t i = 0; i < window->bufferCount; i++)
+    {
+        vg_buffer = &(window->buffers[i]);
+        err = vg_lite_unwrap_buffer_ext(vg_buffer);
+        if (err)
+            ret = err;
+    }
+
+    return ret;
+#else
     return VG_LITE_SUCCESS;
+#endif
 }
 
 vg_lite_error_t VGLITE_DestroyDisplay(void)
@@ -204,7 +241,6 @@ void VGLITE_SwapBuffers(vg_lite_window_t *window)
         return;
 
     vg_lite_finish();
-
 
     FBDEV_SetFrameBuffer(&window->display->g_fbdev, rt->memory, 0);
 }
