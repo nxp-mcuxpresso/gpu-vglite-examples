@@ -238,7 +238,7 @@ static int vg_lite_set_image(vg_lite_buffer_t *buffer, uint8_t *img_array)
     buffer->address = (uint32_t)img_array;
 
     /* Wrap the external image memory into a FlexGPU image for GPU use */
-    error = vg_lite_wrap_buffer_ext(buffer, img_array);
+    error = vg_lite_wrap_buffer_ext(buffer, img_array, buffer->height * buffer->stride);
     if (error != VG_LITE_SUCCESS)
     {
         PRINTF("vg_lite_wrap_buffer_ext() returned error %d\r\n", error);

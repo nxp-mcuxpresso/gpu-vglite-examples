@@ -44,6 +44,9 @@ static const uint32_t s_frameBufferAddress[APP_BUFFER_COUNT] = {DEMO_BUFFER0_ADD
                                                                 DEMO_BUFFER2_ADDR
 #endif
 };
+
+#define DEMO_FRAME_BUFFER_SIZE ((uint32_t)DEMO_BUFFER_HEIGHT * (uint32_t)DEMO_BUFFER_STRIDE_BYTE)
+
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/
@@ -166,7 +169,12 @@ vg_lite_error_t VGLITE_CreateWindow(vg_lite_display_t *display,
             return ret;
         }
 
-        vg_lite_wrap_buffer_ext(vg_buffer, g_fbInfo->buffers[i]);
+        ret = vg_lite_wrap_buffer_ext(vg_buffer, g_fbInfo->buffers[i],
+                                      DEMO_FRAME_BUFFER_SIZE);
+        if (ret)
+        {
+            return ret;
+        }
 #endif
     }
 
